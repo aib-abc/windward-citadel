@@ -27,7 +27,17 @@ class Capture:
                 raise RuntimeError("Camera names differ from WindwardBuild.json")
         self.world=ue.get_editor_subsystem(ue.UnrealEditorSubsystem).get_editor_world()
         actors.set_selected_level_actors([])
-        self.meta={"engine":ue.SystemLibrary.get_engine_version(),"level":LEVEL,"cameras":[]}
+        bias=[-.15,.78,.31,.48,.28,.12,-.25,.67,.54,.73,.8,.88,1.,1.]
+        for i,camera in enumerate(self.cameras):
+            comp=camera.get_component_by_class(ue.CameraComponent)
+            pp=comp.get_editor_property("post_process_settings")
+            for name,val in (("auto_exposure_bias",bias[i]),("bloom_intensity",.125),
+                            ("vignette_intensity",.24),("motion_blur_amount",0.)):
+                pp.set_editor_property("override_"+name,True)
+                pp.set_editor_property(name,val)
+            comp.set_editor_property("post_process_settings",pp)
+            comp.set_editor_property("post_process_blend_weight",1.)
+        self.meta={"exposure_bias":bias,"engine":ue.SystemLibrary.get_engine_version(),"level":LEVEL,"cameras":[]}
         required={"r.RayTracing":1, "r.Lumen.HardwareRayTracing":1,
                   "r.DynamicGlobalIlluminationMethod":1, "r.ReflectionMethod":1}
         self.meta["requested_cvars"]={k:ue.SystemLibrary.get_console_variable_int_value(k) for k in required}
@@ -43,29 +53,39 @@ class Capture:
         self.i=0
         self.task=None
         self.started=time.monotonic()
+        self.in_tick=False
         self.prepare()
         self.handle=ue.register_slate_post_tick_callback(self.tick)
         ue.EditorPythonScripting.set_keep_python_script_alive(True)
 
     def prepare(self):
         c=self.cameras[self.i]
-        ue.EditorLevelLibrary.set_level_viewport_camera_info(c.get_actor_location(),c.get_actor_rotation())
+        ue.get_editor_subsystem(ue.UnrealEditorSubsystem).set_level_viewport_camera_info(c.get_actor_location(),c.get_actor_rotation())
         self.dest=OUT/("Shot_%02d.png"%(self.i+1))
         self.frames=0
-        self.ready=time.monotonic()+(35 if not self.i else 3)
+        self.ready=time.monotonic()+(35 if not self.i else 3.5)
 
     def finish(self):
         ue.unregister_slate_post_tick_callback(self.handle)
         ue.EditorPythonScripting.set_keep_python_script_alive(False)
 
     def tick(self,delta_time):
+        # The screenshot helper can flush Slate and re-enter our callback.
+        if self.in_tick:return
+        self.in_tick=True
+        try:
+            self.advance()
+        finally:
+            self.in_tick=False
+
+    def advance(self):
         try:
             if time.monotonic()-self.started > 1800:
                 raise TimeoutError("Screenshot pass exceeded 30 minutes")
             self.frames+=1
             if self.task is None:
                 if self.frames<36 or time.monotonic()<self.ready:return
-                ue.AutomationLibrary.finish_loading_before_screenshot()
+                if self.i==0:ue.AutomationLibrary.finish_loading_before_screenshot()
                 self.task=ue.AutomationLibrary.take_high_res_screenshot(
                     1920,1080,self.dest.as_posix(),camera=self.cameras[self.i],
                     mask_enabled=False,capture_hdr=False,delay=1.,force_game_view=True)

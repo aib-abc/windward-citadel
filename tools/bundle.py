@@ -14,8 +14,8 @@ WEB = ROOT / "web"
 SCRIPTS = ("lib/three.min.js", "ui.js", "world.js")
 MODELS = ("city", "monuments")
 HTML = "WindwardCitadel.html"
-ARCHIVE = "WindwardCitadel-v1.1.0.zip"
-GUIDE = """麦风里 · 风起环城  v1.1.0
+ARCHIVE = "WindwardCitadel-v1.2.0.zip"
+GUIDE = """麦风里 · 风起环城  v1.2.0
 作者 aib-abc
 
 解压全部文件，使用新版 Chrome 或 Edge 打开 WindwardCitadel.html。

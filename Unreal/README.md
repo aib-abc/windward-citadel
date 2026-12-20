@@ -2,7 +2,15 @@
 
 作者 **aib-abc**
 
-这里提供源工程、建图程序和机位导出程序。首次使用需要在本地生成关卡。仓库中未附带预制的 `.umap`、`.uasset`、UE 截帧或 Windows 游戏程序。当前完成的数据检查见下文，仍需在安装了 UE 5.6 的设备上验证建图、硬件光追、截图和打包。
+已经在 UE 5.6.1 中建图并完成 14 机位的硬件光追出图。浏览器和编辑器是两套渲染流程，使用相同的城区、郊村和远景模型。
+
+## 直接打开成品关卡
+
+下载 [UE 5.6 工程包](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-UE5.6-Editor.zip)，完整解压到短路径。双击 `Unreal/WindwardCitadel.uproject`。默认启动地图为 `/Game/Windward/City`。也可以在内容浏览器中双击 Windward 下的 City。该版本已经含有 697 个静态网格、9 个材质和 14 个机位，**不需要执行 Build**。第一次加载仍然需要编译着色器。在大纲中查找 WC_ 开头的相机，右击并选择驾驶相机，即可检查各处构图。
+
+[下载 14 张实机 PNG 和拍摄清单](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-UE5-Shots.zip)。实测显卡为 NVIDIA GeForce RTX 4060 Laptop GPU，D3D12 运行日志确认 DXR 1.1 可用且已启用光线追踪。光照与反射均使用 Lumen，另启用了光追阴影。机位使用各自的曝光补偿，减轻室内灯具和室外受光墙面的过曝。渲染脚本在拍摄时应用这些参数。
+
+以下建图步骤用于 **GitHub 源码副本**。源代码和成品工程分开存放，避免二进制生成物混入版本控制。源工程首次打开显示引擎空白地图，执行 Build 后可通过 Open 载入关卡。
 
 ## 准备工作
 
@@ -31,15 +39,19 @@
 
 ## 光追与机位输出
 
-`Config/DefaultEngine.ini` 选择 DX12 和 SM6，启用 Lumen 全局光照、Lumen 反射、硬件光追、光追阴影及计算蒙皮缓存。关卡配置可移动日光和天光、天空大气、高度雾及七盏局部补光灯。远处地标距墙顶超过 420 米，因此使用 [光追剔除模式 1](https://dev.epicgames.com/documentation/en-us/unreal-engine/ray-tracing-performance-guide-in-unreal-engine)，只对镜头背后的物件应用距离和立体角剔除。可在编辑器的 Project Settings → Rendering 中核对设置，结合输出日志中 DX12、RayTracing 与 GPU 支持情况验证实际运行模式。仅凭项目设置或控制台变量无法确认 GPU 已执行光追。硬件与渲染选项见 [Epic 硬件光追文档](https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine)。
+`Config/DefaultEngine.ini` 选择 DX12 和 SM6，启用 Lumen 全局光照、Lumen 反射、硬件光追、光追阴影及计算蒙皮缓存。在支持硬件光追的设备上通过 [Lumen 距离场配置](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-technical-details-in-unreal-engine) 减少额外的软件距离场开销。关卡配置可移动日光和天光、天空大气、高度雾及七盏局部补光灯。远处地标距墙顶超过 420 米，因此使用 [光追剔除模式 1](https://dev.epicgames.com/documentation/en-us/unreal-engine/ray-tracing-performance-guide-in-unreal-engine)，只对镜头背后的物件应用距离和立体角剔除。可在编辑器的 Project Settings → Rendering 中核对设置，结合输出日志中 DX12、RayTracing 与 GPU 支持情况验证实际运行模式。仅凭项目设置或控制台变量无法确认 GPU 已执行光追。硬件与渲染选项见 [Epic 硬件光追文档](https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine)。
 
 ```powershell
 .\Unreal\Run.ps1 -Action Render
 ```
 
+第 6 号面包坊机位的柜台局部高光仍较亮，拍摄时可以在 capture_city.py 的 bias 列表中降低第六个值。
+
 按大街、屋脊、农庄、北门、港口、面包坊、教堂中殿、城镇全景、东码头、城墙远眺，以及北方金轮观星台、东方云顶石城、南方辰星大殿、西方双层拱渠的顺序，用 [UE AutomationLibrary](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/AutomationLibrary?application_version=5.6) 在编辑器视口逐台输出 **1920 × 1080 PNG 静帧**。脚本在每次切换镜头后等待画面稳定，校验图片尺寸和结束标记后再继续。请保持 UE 窗口正常显示。成功后检查 `Unreal/Saved/WindwardShots/Shot_01.png` 至 `Shot_14.png` 和 `capture.json` 中的引擎版本、机位名、控制台设置。拍摄范围和视角可在建图前编辑 `Content/Python/build_city.py` 的 `cameras()`，或建图后在编辑器中移动相机并保存。请保留十四个 `WC_` 开头的机位名。四个远景机位使用 86° 水平视场角。
 
 ## Windows 打包与排错
+
+发布内容包括离线浏览器程序、可编辑 UE 关卡、源代码、通用 GLB 与 PNG。此次构建主机的 Turnkey Win64 检查未找到有效的 Windows SDK，未发布 Windows 独立游戏 EXE。下面是已安装完整打包工具链时的构建方式。
 
 ```powershell
 .\Unreal\Run.ps1 -Action Package

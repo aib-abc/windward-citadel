@@ -2,9 +2,9 @@
 
 **Windward Citadel**　｜　作者 **[aib-abc](https://github.com/aib-abc)**
 
-[在线漫游](https://aib-abc.github.io/windward-citadel/web/) · [下载离线版 ZIP](https://github.com/aib-abc/windward-citadel/releases/download/v1.1.0/WindwardCitadel-v1.1.0.zip) · [下载三维模型 GLB](https://github.com/aib-abc/windward-citadel/releases/download/v1.1.0/WindwardCitadel-World.glb) · [获取完整工程](https://github.com/aib-abc/windward-citadel/archive/refs/heads/main.zip) · [UE 5.6 建图指南](Unreal/README.md)
+[在线漫游](https://aib-abc.github.io/windward-citadel/web/) · [UE 5.6 成品工程](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-UE5.6-Editor.zip) · [离线漫游 ZIP](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-v1.2.0.zip) · [完整 GLB](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-World.glb) · [14 张 UE 原图](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-UE5-Shots.zip) · [源码](https://github.com/aib-abc/windward-citadel/archive/refs/heads/main.zip)
 
-![红瓦长街，旗帜后方是城门与金轮观星台](docs/gallery/avenue.jpg)
+![UE 5.6.1 实机画面，红瓦城与远处的金轮观星台](docs/gallery/ue-02.png)
 
 从挂满彩旗的市场街出发，路过面包坊和星顶礼堂，沿运河走到船坞，再飞上北墙看风车与麦田。这是一个以红瓦城镇、高墙和巨型地标为主题的原创三维环境项目。网页漫游和 Unreal Engine 源工程共用两份 GLB 模型。
 
@@ -21,7 +21,7 @@
 
 ## 网页和离线版
 
-打开在线漫游后，等待模型载入。按 **T** 或从「地点」选择「环城巡游」，即可从北郊上空出发，经过市场、河港与四座巨构，最后在夜色中回到长街。离线使用时请下载 [v1.1.0](https://github.com/aib-abc/windward-citadel/releases/tag/v1.1.0)，解压后双击 `WindwardCitadel.html`。离线文件包含脚本、模型与合成环境声，无须安装 UE 或运行服务器。建议用开启硬件加速的新版 Chrome 或 Edge。需支持 WebGL 2 和 DecompressionStream，移动端推荐横屏并选择「流畅」。
+打开在线漫游后，等待模型载入。按 **T** 或从「地点」选择「环城巡游」，即可从北郊上空出发，经过市场、河港与四座巨构，最后在夜色中回到长街。离线使用时请下载 [v1.2.0](https://github.com/aib-abc/windward-citadel/releases/tag/v1.2.0)，解压后双击 `WindwardCitadel.html`。离线文件包含脚本、模型与合成环境声，无须安装 UE 或运行服务器。建议用开启硬件加速的新版 Chrome 或 Edge。需支持 WebGL 2 和 DecompressionStream，移动端推荐横屏并选择「流畅」。
 
 | 操作 | 键鼠 | 触屏 |
 | --- | --- | --- |
@@ -34,7 +34,18 @@
 
 步行时有简化地面和部分街屋、河岸阻挡。远方山城主要用于构图，尚未逐栋制作内景和完整碰撞。遇到障碍可切换飞行或按 R 复位。默认静音。
 
-## 实机画面
+## UE 5.6.1 实机画面
+
+在 RTX 4060 Laptop GPU 上以 DX12、SM6 运行。编辑器日志确认硬件光线追踪已启用。场景使用 Lumen 全局光照、硬件光追反射和光追阴影。下图取自编辑器原始 1920 × 1080 PNG。
+
+| 风车麦田 | 星顶礼堂 |
+| --- | --- |
+| ![UE 风车](docs/gallery/ue-03.png) | ![UE 礼堂](docs/gallery/ue-07.png) |
+| ![UE 东方云顶石城](docs/gallery/ue-12.png) | ![UE 西方高架拱渠](docs/gallery/ue-14.png) |
+
+## 网页实时画面
+
+![进入长街](docs/gallery/avenue.jpg)
 
 以下为网页端 Three.js 实时渲染截图。场景使用程序化天空、日照阴影、雾和水面着色器。UE 的 Lumen 硬件光追需要单独在编辑器中运行。
 
@@ -47,7 +58,7 @@
 
 ## 在三维编辑器中继续建模
 
-下载 [WindwardCitadel-World.glb](https://github.com/aib-abc/windward-citadel/releases/download/v1.1.0/WindwardCitadel-World.glb)，在 Blender 等编辑器中导入 glTF 2.0。城区、城郊、群山、巨构和相机已经拼合为同一坐标系。该文件使用顶点色，若只看见灰色模型，请切换至材质预览并确认材质使用 COLOR_0 属性。
+下载 [WindwardCitadel-World.glb](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-World.glb)，在 Blender 等编辑器中导入 glTF 2.0。城区、城郊、群山、巨构和相机已经拼合为同一坐标系。该文件使用顶点色，若只看见灰色模型，请切换至材质预览并确认材质使用 COLOR_0 属性。
 
 原来的 36 台相机与场景动画均保留。选择第 37 台相机 **00 · 环城巡游** 作为活动相机，按 24 fps 播放 48 秒。为便于常规 glTF 软件读取，镜头使用固定 54° 垂直视场角，镜头切换为硬切。网页的变焦和昼夜提示保留在相机节点的 extras.webShots 中。各编辑器需独立设置灯光和天空。
 
@@ -79,7 +90,9 @@ python tools/bundle.py --site dist --release release
 
 ## Unreal Engine 5
 
-建议使用 Windows 64 位、UE 5.6、支持 DirectX 12、Shader Model 6 和 DXR 的显卡。工程已配置 Lumen 全局光照与反射、硬件光线追踪和光追阴影。请先安装引擎及内置编辑器插件，按 [详细步骤](Unreal/README.md) 在独立目录建图。
+推荐 Windows 64 位、UE 5.6.1、支持 DirectX 12、Shader Model 6 和 DXR 的显卡。下载 [成品工程](https://github.com/aib-abc/windward-citadel/releases/download/v1.2.0/WindwardCitadel-UE5.6-Editor.zip)，解压后打开 `Unreal/WindwardCitadel.uproject` 就能进入 City 关卡。点击大纲中的 WC_ 相机查看机位。该工程已含生成的关卡和资产，不必重新建图。
+
+从 GitHub 源码重建时，请安装引擎内置编辑器插件，并按 [详细步骤](Unreal/README.md) 在独立副本执行下列命令。
 
 ```powershell
 .\Unreal\Run.ps1 -Action Build
@@ -88,7 +101,7 @@ python tools/bundle.py --site dist --release release
 .\Unreal\Run.ps1 -Action Render
 ```
 
-本版提供可运行的网页与 UE 源工程。两份模型已通过离线数据检查。UE 内建图、着色器编译、DXR 实机出图和 Windows 打包尚待编辑器验证，仓库未预置生成的关卡或 UE 可执行文件。UE 目前按静态场景导入，网页中的交互、昼夜切换和动画由网页端实现。
+编辑器实测完成 697 个静态网格、9 种材质、3,410 个网格实例与 14 个取景机位的生成，并已导出 14 张实机 PNG。UE 关卡为静态场景，动态巡游、昼夜切换与交互操作由网页端实现。此版本提供可直接运行的网页离线包。本机缺少可用的 Windows SDK，未生成 UE 独立游戏 EXE。
 
 ## 许可与反馈
 

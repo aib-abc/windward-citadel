@@ -146,13 +146,13 @@ def lighting():
     fog.set_editor_property("fog_height_falloff",.16)
     fog.set_editor_property("fog_max_opacity",.69)
     for idx,(p,power,radius,col) in enumerate([
-        ((15.45,111.26,1.55),1200,460,(255,124,44)),
-        ((11.44,114.47,2.43),1800,680,(255,206,134)),
-        ((56,84.3,9.34),4900,1270,(255,186,105)),
-        ((58,73.55,7.18),3600,1280,(154,195,255)),
-        ((52,78.44,5.7),2300,980,(255,190,112)),
-        ((-8.76,-176.3,3.7),1250,540,(255,195,118)),
-        ((3.55,191,5.8),3200,1100,(255,190,103))
+        ((15.45,111.26,1.55),42,460,(255,124,44)),
+        ((11.44,114.47,2.43),48,680,(255,206,134)),
+        ((56,84.3,9.34),135,1270,(255,186,105)),
+        ((58,73.55,7.18),92,1280,(154,195,255)),
+        ((52,78.44,5.7),81,980,(255,190,112)),
+        ((-8.76,-176.3,3.7),7,540,(255,195,118)),
+        ((3.55,191,5.8),160,1100,(255,190,103))
     ]):
         point=spawn(ue.PointLight,"Lamp %02d"%(idx+1),world(p)).get_component_by_class(ue.PointLightComponent)
         point.set_mobility(ue.ComponentMobility.MOVABLE)
@@ -172,7 +172,7 @@ def cameras():
         ("07_Nave",(55.65,72.5,2.05),(56,85,5.9),85),
         ("08_Skyline",(-112,449,123),(-8,236,55),85),
         ("09_EastQuay",(7.3,-176.49,5.43),(15.4,-186.03,2.04),76),
-        ("10_Rampart",(-28,215.4,53.34),(10,470,118),81),
+        ("10_Rampart",(-39,218.5,57.9),(36,94.2,13.5),81),
         ("11_NorthObservatory",(0,217,52.1),(116,705,185),86),
         ("12_EastSkyCitadel",(215,0,52.1),(685,100,167),86),
         ("13_SouthStarHall",(0,-217,52.1),(-110,-702,160),86),
@@ -185,7 +185,7 @@ def cameras():
         result.append(camera)
     spawn(ue.PlayerStart,"Start at Market",world((0,94.3,1.5)),folder="Start")
     actors.set_selected_level_actors([])
-    ue.EditorLevelLibrary.set_level_viewport_camera_info(result[0].get_actor_location(),result[0].get_actor_rotation())
+    ue.get_editor_subsystem(ue.UnrealEditorSubsystem).set_level_viewport_camera_info(result[0].get_actor_location(),result[0].get_actor_rotation())
     return [c.get_actor_label() for c in result]
 
 def main():
