@@ -31,7 +31,7 @@
 
 ## 光追与机位输出
 
-`Config/DefaultEngine.ini` 选择 DX12 和 SM6，启用 Lumen 全局光照、Lumen 反射、硬件光追、光追阴影及计算蒙皮缓存。关卡配置可移动日光和天光、天空大气、高度雾及七盏局部补光灯。可在编辑器的 Project Settings → Rendering 中核对设置，结合输出日志中 DX12、RayTracing 与 GPU 支持情况验证实际运行模式。仅凭项目设置或控制台变量无法确认 GPU 已执行光追。硬件与渲染选项见 [Epic 硬件光追文档](https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine)。
+`Config/DefaultEngine.ini` 选择 DX12 和 SM6，启用 Lumen 全局光照、Lumen 反射、硬件光追、光追阴影及计算蒙皮缓存。关卡配置可移动日光和天光、天空大气、高度雾及七盏局部补光灯。远处地标距墙顶超过 420 米，因此使用 [光追剔除模式 1](https://dev.epicgames.com/documentation/en-us/unreal-engine/ray-tracing-performance-guide-in-unreal-engine)，只对镜头背后的物件应用距离和立体角剔除。可在编辑器的 Project Settings → Rendering 中核对设置，结合输出日志中 DX12、RayTracing 与 GPU 支持情况验证实际运行模式。仅凭项目设置或控制台变量无法确认 GPU 已执行光追。硬件与渲染选项见 [Epic 硬件光追文档](https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine)。
 
 ```powershell
 .\Unreal\Run.ps1 -Action Render

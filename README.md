@@ -2,7 +2,7 @@
 
 **Windward Citadel**　｜　作者 **[aib-abc](https://github.com/aib-abc)**
 
-[在线漫游](https://aib-abc.github.io/windward-citadel/web/) · [下载离线版 ZIP](https://github.com/aib-abc/windward-citadel/releases/download/v1.0.0/WindwardCitadel-v1.0.0.zip) · [获取完整工程](https://github.com/aib-abc/windward-citadel/archive/refs/heads/main.zip) · [UE 5.6 建图指南](Unreal/README.md)
+[在线漫游](https://aib-abc.github.io/windward-citadel/web/) · [下载离线版 ZIP](https://github.com/aib-abc/windward-citadel/releases/download/v1.1.0/WindwardCitadel-v1.1.0.zip) · [下载三维模型 GLB](https://github.com/aib-abc/windward-citadel/releases/download/v1.1.0/WindwardCitadel-World.glb) · [获取完整工程](https://github.com/aib-abc/windward-citadel/archive/refs/heads/main.zip) · [UE 5.6 建图指南](Unreal/README.md)
 
 ![红瓦长街，旗帜后方是城门与金轮观星台](docs/gallery/avenue.jpg)
 
@@ -21,13 +21,14 @@
 
 ## 网页和离线版
 
-打开在线漫游后，等待模型载入。离线使用时请下载 [v1.0.0](https://github.com/aib-abc/windward-citadel/releases/tag/v1.0.0)，解压后双击 `WindwardCitadel.html`。离线文件包含脚本、模型与合成环境声，无须安装 UE 或运行服务器。建议用开启硬件加速的新版 Chrome 或 Edge。需支持 WebGL 2 和 DecompressionStream，移动端推荐横屏并选择「流畅」。
+打开在线漫游后，等待模型载入。按 **T** 或从「地点」选择「环城巡游」，即可从北郊上空出发，经过市场、河港与四座巨构，最后在夜色中回到长街。离线使用时请下载 [v1.1.0](https://github.com/aib-abc/windward-citadel/releases/tag/v1.1.0)，解压后双击 `WindwardCitadel.html`。离线文件包含脚本、模型与合成环境声，无须安装 UE 或运行服务器。建议用开启硬件加速的新版 Chrome 或 Edge。需支持 WebGL 2 和 DecompressionStream，移动端推荐横屏并选择「流畅」。
 
 | 操作 | 键鼠 | 触屏 |
 | --- | --- | --- |
 | 移动与环视 | WASD 或方向键移动，Shift 加速，拖动或 IJKL 环视 | 左摇杆移动，右摇杆环视 |
 | 飞行与升降 | F 切换，E 或空格上升，Q 下降 | 飞行按钮和升降键 |
 | 快速到达 | G 打开 18 个地点，R 回到长街 | 地点菜单与小屋图标 |
+| 48 秒巡游 | T 启动 12 段自动运镜，Esc 随时接管 | 地点 → 环城巡游，轻点画面结束 |
 | 时间和声音 | 1 晴昼、2 落日、3 星夜，M 开关环境声 | 点按时段和扬声器 |
 | 取景 | 滚轮变焦，H 隐藏界面，点击相机保存 PNG | 双指捏合，点按相机与眼睛图标 |
 
@@ -44,6 +45,12 @@
 | ![星顶礼堂](docs/gallery/chapel.jpg) | ![入夜的长街](docs/gallery/night.jpg) |
 | ![金轮观星台](docs/gallery/tower.jpg) | ![落日中的辰星大殿](docs/gallery/temple.jpg) |
 
+## 在三维编辑器中继续建模
+
+下载 [WindwardCitadel-World.glb](https://github.com/aib-abc/windward-citadel/releases/download/v1.1.0/WindwardCitadel-World.glb)，在 Blender 等编辑器中导入 glTF 2.0。城区、城郊、群山、巨构和相机已经拼合为同一坐标系。该文件使用顶点色，若只看见灰色模型，请切换至材质预览并确认材质使用 COLOR_0 属性。
+
+原来的 36 台相机与场景动画均保留。选择第 37 台相机 **00 · 环城巡游** 作为活动相机，按 24 fps 播放 48 秒。为便于常规 glTF 软件读取，镜头使用固定 54° 垂直视场角，镜头切换为硬切。网页的变焦和昼夜提示保留在相机节点的 extras.webShots 中。各编辑器需独立设置灯光和天空。
+
 ## 运行源码
 
 获取完整仓库并在仓库根目录运行命令。网页源码读取外部模型，直接双击源码中的 index.html 会受浏览器本地文件访问限制。
@@ -59,6 +66,8 @@ python -m http.server 8317 --bind 127.0.0.1 --directory web
 ```powershell
 # 检查两份 GLB、变换、UE 脚本及机位
 python -B Unreal/Tests/check_assets.py
+# 在 release 目录生成包含新增巡游相机和全部地标的 GLB
+python tools/combine.py
 # 生成压缩部署目录和单文件离线版
 python tools/bundle.py --site dist --release release
 ```

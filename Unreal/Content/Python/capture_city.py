@@ -33,9 +33,12 @@ class Capture:
         self.meta["requested_cvars"]={k:ue.SystemLibrary.get_console_variable_int_value(k) for k in required}
         if self.meta["requested_cvars"] != required:
             raise RuntimeError("DXR / hardware Lumen settings unavailable. Check Saved/Logs.")
-        for command in ("r.ScreenPercentage 100","r.AntiAliasingMethod 4","r.Shadow.Virtual.Enable 1",
+        for command in ("t.IdleWhenNotForeground 0","r.ScreenPercentage 100","r.AntiAliasingMethod 4","r.Shadow.Virtual.Enable 1",
                         "r.RayTracing.Shadows 1","r.Lumen.HardwareRayTracing.LightingMode 2"):
             ue.SystemLibrary.execute_console_command(self.world,command)
+        self.meta["renderer"]={k:ue.SystemLibrary.get_console_variable_int_value(k) for k in (
+            "r.RayTracing.Shadows","r.RayTracing.Culling","r.Lumen.HardwareRayTracing.LightingMode",
+            "r.AntiAliasingMethod","r.Shadow.Virtual.Enable")}
         OUT.mkdir(parents=True,exist_ok=False)
         self.i=0
         self.task=None

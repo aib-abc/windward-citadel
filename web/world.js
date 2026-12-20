@@ -280,7 +280,40 @@ function toggle(){
  }
  fly=!fly;elapsed=1;
 }
+// Each shot is four seconds long. Positions, aim points and vertical FOV
+// interpolate separately so the camera can track a subject during a dolly.
+const shots=[
+ [0,[-102,444,131],[-128,410,124],[-29,210,60],[-16,182,64],57,54],
+ [0,[-31,295,7.05],[-26,299,7.35],[-35,332,16],[-34,332,16],54,56],
+ [0,[-.74,89,2.39],[.14,97,2.22],[.9,202,25],[.4,204,27],54,52],
+ [0,[9.28,114.3,1.69],[9.62,113.4,1.75],[14,113.1,1.68],[14,112.57,1.55],53,50],
+ [0,[-3.1,-45.94,4.02],[-2,-51,3.66],[4.3,-59,3.1],[4,-60,3],54,52],
+ [0,[0,217,54],[26,230,78],[116,705,182],[116,705,201],55,54],
+ [0,[214,10,54],[232,-18,91],[685,100,170],[685,100,165],56,54],
+ [1,[-218,23,62],[-248,-22,80],[-685,80,127],[-685,80,133],54,55],
+ [1,[14,-218,54],[-23,-238,69],[-110,-702,165],[-110,-702,163],56,54],
+ [1,[-42,34,23],[-34,40,26],[-4,158,38],[1,158,39],55,54],
+ [2,[56,71.2,1.89],[56,73.4,2.12],[56,85,5.55],[56,85,6.37],54,52],
+ [2,[.02,105,2.03],[-.64,96,2.58],[.7,202,21],[1,202,26],53,55]
+];
+let tourStart=null,tourShot=-1;
+function tour(enabled){
+ if(!enabled){tourStart=null;return;}
+ tourStart=performance.now();tourShot=-1;fly=true;
+}
+function aim(ms){
+ const i=Math.floor(ms/4000);
+ if(i>=shots.length){$.endTour();return;}
+ const [day,a,b,c,d,f,g]=shots[i],u=ms/4000-i;
+ const k=u*.65+.35*smooth(u),mix=(x,y)=>x+(y-x)*k;
+ const x=mix(a[0],b[0]),y=mix(a[1],b[1]),z=mix(a[2],b[2]);
+ const dx=mix(c[0],d[0])-x,dy=mix(c[1],d[1])-y,dz=mix(c[2],d[2])-z;
+ camera.position.set(x,z,-y);fov=mix(f,g);
+ yaw=atan2(dx,dy);pitch=atan2(dz,hypot(dx,dy));
+ if(i!==tourShot){tourShot=i;setTime(day);elapsed=1;}
+}
 function step(dt){
+ if(tourStart!==null)aim(performance.now()-tourStart);
  const input=$.frame(dt),p=camera.position;
  yaw+=input.yaw;pitch=clamp(pitch+input.pitch,-1.49,1.49);
  fov=clamp(fov+input.zoom,23,84);
@@ -336,7 +369,7 @@ function capture(){
  a.href=url;a.download='麦风里-'+destinations[spot][0]+'.png';a.click();
  setTimeout(()=>URL.revokeObjectURL(url),8000);},'image/png');
 }
-window.world={places:destinations.map(([name,desc])=>({name,desc})),go,fly:toggle,time:setTime,sound:soundOn,capture,
+window.world={tour,places:destinations.map(([name,desc])=>({name,desc})),go,fly:toggle,time:setTime,sound:soundOn,capture,
  quality:high=>{hi=high;resize();loadShadows();elapsed=1;}};
 async function model(name,part,span){
  const packed=window.packed||window.bundled;

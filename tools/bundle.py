@@ -14,8 +14,8 @@ WEB = ROOT / "web"
 SCRIPTS = ("lib/three.min.js", "ui.js", "world.js")
 MODELS = ("city", "monuments")
 HTML = "WindwardCitadel.html"
-ARCHIVE = "WindwardCitadel-v1.0.0.zip"
-GUIDE = """麦风里 · 风起环城  v1.0.0
+ARCHIVE = "WindwardCitadel-v1.1.0.zip"
+GUIDE = """麦风里 · 风起环城  v1.1.0
 作者 aib-abc
 
 解压全部文件，使用新版 Chrome 或 Edge 打开 WindwardCitadel.html。
@@ -24,7 +24,7 @@ GUIDE = """麦风里 · 风起环城  v1.0.0
 
 WASD 或方向键移动，Shift 加速。拖动鼠标或按 IJKL 环视，滚轮缩放。
 F 切换步行和飞行，飞行时按 E 或空格上升，按 Q 下降。
-G 选择地点，R 回到起点。1、2、3 分别切换晴昼、落日、星夜。
+G 选择地点，R 回到起点。T 开始 48 秒巡游，轻点画面或按 Esc 接管镜头。1、2、3 分别切换晴昼、落日、星夜。
 M 开关环境声，默认静音。H 隐藏或恢复界面，轻点画面也可恢复。
 点击相机保存截图，点击问号查看指南或切换画质。
 触屏可用左右摇杆移动和环视，双指捏合缩放，飞行时使用右侧升降键。

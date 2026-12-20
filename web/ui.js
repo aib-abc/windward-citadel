@@ -44,6 +44,17 @@ function clearInput(){
  for(const el of [$('pad'),$('look')])el.firstElementChild.style.transform='';
  view.classList.remove('grabbing');
 }
+let touring=false;
+function endTour(){
+ if(!touring)return;
+ touring=false;window.world.tour(false);visible(true);
+}
+function tour(){
+ if(touring){endTour();return}
+ if(places.open)places.close();
+ touring=true;visible(false);window.world.tour(true);
+}
+$('tour').onclick=tour;
 function visible(set){
  clearInput();hidden=!set;hud.hidden=!set;unhint();view.focus({preventScroll:true});
  if(hidden){$('toast').classList.remove('on');view.style.cursor='none'}
@@ -144,7 +155,7 @@ quality.forEach(b=>b.onclick=()=>{
 });
 markQuality(hi);
 const actions={
- KeyG:()=>panel(places),KeyH:()=>visible(hidden),KeyR:()=>choose(0),KeyM:toggleSound,KeyF:flight,
+ KeyT:tour,KeyG:()=>panel(places),KeyH:()=>visible(hidden),KeyR:()=>choose(0),KeyM:toggleSound,KeyF:flight,
  Slash:()=>panel(help),Digit1:()=>setTime(0),Digit2:()=>setTime(1),Digit3:()=>setTime(2)
 };
 const arrows=new Set('KeyW KeyS KeyA KeyD ArrowUp ArrowDown ArrowLeft ArrowRight ShiftLeft ShiftRight KeyI KeyK KeyJ KeyL KeyQ KeyE Space'.split(' '));
@@ -156,6 +167,10 @@ window.addEventListener('keydown',e=>{
    e.preventDefault();if(!e.repeat)(places.open?places:help).close()
   }
   return;
+ }
+ if(touring&&k!=='KeyM'){
+  endTour();
+  if(['KeyT','Escape','KeyH'].includes(k)){e.preventDefault();return}
  }
  if(k==='Escape'&&hidden){visible(true);return}
  if(actions[k]){e.preventDefault();if(!e.repeat)actions[k]();return}
@@ -177,6 +192,7 @@ function span(){
 }
 view.addEventListener('pointerdown',e=>{
  if(!live||busy()||fingers.size>=2)return;
+ if(touring){endTour();return}
  e.preventDefault();view.focus({preventScroll:true});unhint();view.setPointerCapture(e.pointerId);
  view.classList.add('grabbing');
  tap=fingers.size?null:{x:e.clientX,y:e.clientY,at:performance.now()};
@@ -256,5 +272,5 @@ function error(msg){
 }
 $('retry').onclick=()=>location.reload();
 view.addEventListener('webglcontextlost',()=>error('图形设备暂时不可用，请重新加载。'));
-window.ui={frame,progress,ready,error,status,toast};
+window.ui={endTour,frame,progress,ready,error,status,toast};
 })();
