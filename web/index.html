@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#233e40">
+<meta name="description" content="从城门到麦田，沿着水岸和钟楼走进麦风里。切换日色，在环城之上自由飞行。">
+<title>麦风里 · 风起环城</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23214243'/%3E%3Cpath stroke='%23f7dFA8' stroke-width='2' fill='none' d='M14 33l2-14h8l2 14M19 17l-6-9-4 3 9 6 8-10 3 3-8 8 9 7 3-4-12-3-9 10-3-3 10-7M10 33h20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="ui.css">
+<script defer src="lib/three.min.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="world.js"></script>
+<script>window.packed=true;</script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <g id="vane"><path d="M0-2V-19H4.8V-6L0-2Z" fill="currentColor" fill-opacity=".12"/><path d="M0-2V-21M0-6H4.8M0-10H4.8M0-14H4.8"/></g>
+  <symbol id="crest" viewBox="0 0 64 64">
+    <g stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M15.5 49.7A25 25 0 1 1 48.5 49.7M20 54H44M21 58Q32 60 43 58" opacity=".7"/>
+      <path d="M23.6 53.7L26 32H38L40.4 53.7M22 33L32 24L42 33M29 53V46Q32 42 35 46V53M32 36V38"/>
+      <g transform="translate(32 27) rotate(31)"><g class="rotor"><use href="#vane"/><use href="#vane" transform="rotate(90)"/><use href="#vane" transform="rotate(180)"/><use href="#vane" transform="rotate(270)"/></g></g>
+      <circle cx="32" cy="27" r="2.1" fill="currentColor"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+<canvas id="view" tabindex="0" aria-label="麦风里三维场景，拖动环视，按 WASD 移动，按问号打开指南。"></canvas>
+<div id="loading" role="status" aria-live="polite">
+  <div class="sun"></div>
+  <div class="load-card">
+    <svg class="big-crest" aria-hidden="true"><use href="#crest"/></svg>
+    <h1>麦风里</h1><p class="subtitle">风 起 环 城</p>
+    <div id="meter" aria-hidden="true"><div id="bar"></div></div>
+    <div class="load-text"><span id="loading-text">正在铺开城与麦田</span><span id="percent">0%</span></div>
+    <button id="retry" hidden>重新加载</button>
+  </div>
+  <svg class="land" aria-hidden="true" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1600 260">
+    <path d="M0 62Q91 13 219 77T530 99Q660 89 790 127Q1100 55 1277 73T1600 22V260H0" fill="#809b87" opacity=".36"/>
+    <g fill="#85947e"><path d="M0 95Q228 63 382 105Q583 150 781 130T1120 148V260H0"/>
+    <path d="M225 94V54L234 45V38H247L253 47V98M254 96V66H272V61L281 57L296 66V110M385 122V86L399 74V54L406 16L412 54V83L434 94V123M990 144V100H1057V58L1074 39L1096 58V144"/>
+    </g>
+    <path d="M0 110Q241 71 473 142T953 138T1600 94V260H0" fill="#9fa275"/>
+    <path d="M0 95Q278 210 641 156T1195 153T1600 106V260H0" fill="#d0ad63"/>
+    <path d="M134 193Q315 206 617 170T1138 166M697 175Q1019 114 1596 182" fill="none" stroke="#f1d798" stroke-width="2.1" opacity=".6"/>
+    <path d="M0 153Q464 121 803 199T1600 144V260H0" fill="#af8647" opacity=".75"/>
+    <path d="M0 159Q356 255 782 213T1600 174V260H0" fill="#516a55"/>
+  </svg>
+</div>
+<div id="hud" hidden>
+  <header class="plate" aria-label="当前地点">
+    <svg class="emblem" aria-hidden="true"><use href="#crest"/></svg>
+    <div class="identity"><b>麦风里</b><span id="location">风起环城</span></div>
+  </header>
+  <div id="compass" aria-hidden="true"><div id="ticks"></div><i></i></div>
+  <div id="tools" class="plate">
+    <button id="sound" data-icon="mute" title="环境声 · M" aria-label="环境声" aria-pressed="false"></button>
+    <button id="capture" data-icon="camera" title="保存画面" aria-label="保存画面"></button>
+    <button id="guide" data-icon="help" title="漫游指南与画质 · ?" aria-label="漫游指南与画质"></button>
+    <button id="full" data-icon="expand" title="全屏" aria-label="全屏"></button>
+    <button id="hide" data-icon="hide" title="隐藏界面 · H" aria-label="隐藏界面"></button>
+  </div>
+  <div id="day" class="plate" role="group" aria-label="时间">
+    <button data-time="0" aria-pressed="true" title="晴昼 · 1"><i data-icon="sun"></i>晴昼</button>
+    <button data-time="1" aria-pressed="false" title="落日 · 2"><i data-icon="sunset"></i>落日</button>
+    <button data-time="2" aria-pressed="false" title="星夜 · 3"><i data-icon="moon"></i>星夜</button>
+  </div>
+  <button id="travel" class="plate" title="选择地点 · G" aria-label="选择地点"><i data-icon="map"></i>地点<span class="vr"></span><i data-icon="chevron"></i></button>
+  <div id="tools-bottom" class="plate">
+    <button id="home" data-icon="home" aria-label="回到起点" title="回到起点 · R"></button><span class="vr"></span>
+    <button id="fly" title="飞行或步行 · F" aria-pressed="false"><i data-icon="wing"></i><span id="mode">飞行</span></button>
+  </div>
+  <div id="hints" class="plate"><span class="desktop"><kbd>WASD</kbd>移动　·　拖动环视　·　<kbd>F</kbd>飞行</span><span class="mobile">左移步　右环视　双指缩放</span></div>
+  <div id="lift" hidden><button class="plate" id="rise" data-icon="rise" aria-label="上升"></button><button class="plate" id="sink" data-icon="sink" aria-label="下降"></button></div>
+  <div id="pad" class="stick" aria-label="移动摇杆"><span data-icon="step"></span></div>
+  <div id="look" class="stick" aria-label="环视摇杆"><span data-icon="look"></span></div>
+</div>
+<dialog id="places" aria-labelledby="places-heading">
+  <div class="dialog-head"><div><div class="kicker">环城漫游</div><h2 id="places-heading">选择地点</h2></div><button data-dismiss data-icon="close" aria-label="关闭"></button></div>
+  <button id="tour" type="button" title="自动运镜 · T"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3.5v17L20 12z"/></svg>环城巡游 <small>12 个镜头 · 48 秒</small></button>
+  <div id="spots"></div>
+  <p class="foot">选择地点后即可从此处继续漫游。</p>
+</dialog>
+<dialog id="help" aria-labelledby="help-heading">
+  <div class="dialog-head"><div><div class="kicker">麦风里</div><h2 id="help-heading">漫游指南</h2></div><button data-dismiss data-icon="close" aria-label="关闭"></button></div>
+  <dl>
+    <dt>行走</dt><dd>WASD 或方向键移动，按住 Shift 加速。手机用左摇杆移动。</dd>
+    <dt>环视</dt><dd>拖动画面、右摇杆或 IJKL 调整视角。滚轮或双指捏合缩放。</dd>
+    <dt>飞行</dt><dd>F 切换飞行与步行。按住 E 或空格上升，Q 下降。手机用右侧升降键。</dd>
+    <dt>地点</dt><dd>G 选择地点，R 回到起点。</dd>
+    <dt>时间</dt><dd>1 晴昼　2 落日　3 星夜</dd>
+    <dt>巡游</dt><dd>T 开始或结束自动运镜。轻点画面或按 Esc 可随时接管镜头。</dd>
+    <dt>取景</dt><dd>H 隐藏界面，轻点画面恢复。相机按钮可保存当前画面。</dd>
+    <dt>声音</dt><dd>M 开关环境声。默认静音。</dd>
+  </dl>
+  <div class="quality" role="group" aria-label="画质"><b>画质</b><div><button data-quality="0">流畅</button><button data-quality="1">精细</button></div></div>
+  <p class="foot">aib-abc　·　麦风里</p>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>打开 JavaScript 后才能在城内漫游。</noscript>
+</body>
+</html>
